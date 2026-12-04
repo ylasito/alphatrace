@@ -1,5 +1,7 @@
 # AlphaTrace
 
+Phase 2 corpus tooling and the public-source pilot are documented in [docs/phase-02.md](docs/phase-02.md). The pilot is partial and does not establish historical revision availability or validate research signals.
+
 AlphaTrace Phase 1 is a read-only blockchain evidence lab. All included Ethereum-chain fixtures are fictional. Addresses, transactions, blocks and amounts are synthetic test values. Every wallet, transfer and evidence response identifies fixture data with `is_fixture: true`.
 
 ## Start the local lab

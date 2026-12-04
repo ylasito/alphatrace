@@ -1,0 +1,115 @@
+{
+  "coverage_validated": false,
+  "fixture_count": 0,
+  "index_sha256": "e88cc7d02864c4e50da5b94c10d88d7de891778f52db163aab165728dcb305ff",
+  "missing_data": [
+    {
+      "reasons": [
+        "token_unknown",
+        "historical_revision_unverified"
+      ],
+      "record_id": "aave-25744"
+    },
+    {
+      "reasons": [
+        "token_unknown",
+        "historical_revision_unverified"
+      ],
+      "record_id": "aave-25979"
+    },
+    {
+      "reasons": [
+        "token_unknown",
+        "historical_revision_unverified"
+      ],
+      "record_id": "aave-26595"
+    },
+    {
+      "reasons": [
+        "token_unknown",
+        "historical_revision_unverified"
+      ],
+      "record_id": "uniswap-26287"
+    }
+  ],
+  "record_count": 4,
+  "records": [
+    {
+      "access_basis": "Public unauthenticated topic page retrieved with Firecrawl; robots.txt checked. Local research snapshot, no redistribution license asserted.",
+      "available_at": "2026-12-04T16:30:29Z",
+      "capture_format": "retrieved_html",
+      "content_hash": "188bf6081d5e64cf10cce3c5ab419c1a41a958b33f62b7fc1c81b10d2e983177",
+      "is_fixture": false,
+      "local_path": "raw/aave-25744.html",
+      "observed_at": "2026-12-04T16:30:29Z",
+      "provider": "aave-governance",
+      "published_at": "2026-10-01T13:33:00Z",
+      "record_id": "aave-25744",
+      "resolution": "unknown",
+      "resolution_evidence_url": null,
+      "source_url": "https://governance.aave.com/t/al-development-update-september-2026/25744",
+      "source_verified": true,
+      "title": "AL Development Update | September 2026 - Development - Aave",
+      "token": null
+    },
+    {
+      "access_basis": "Public unauthenticated topic page retrieved with Firecrawl; robots.txt checked. Local research snapshot, no redistribution license asserted.",
+      "available_at": "2026-12-04T16:30:29Z",
+      "capture_format": "retrieved_html",
+      "content_hash": "2df5f29a73c8a1ce3b73f3dbf4cfd297fd949fc1f765d7c601092a3e7af00162",
+      "is_fixture": false,
+      "local_path": "raw/aave-25979.html",
+      "observed_at": "2026-12-04T16:30:29Z",
+      "provider": "aave-governance",
+      "published_at": "2026-11-02T12:14:09Z",
+      "record_id": "aave-25979",
+      "resolution": "unknown",
+      "resolution_evidence_url": null,
+      "source_url": "https://governance.aave.com/t/al-development-update-october-2026/25979",
+      "source_verified": true,
+      "title": "AL Development Update | October 2026 - Development - Aave",
+      "token": null
+    },
+    {
+      "access_basis": "Public unauthenticated topic page retrieved with Firecrawl; robots.txt checked. Local research snapshot, no redistribution license asserted.",
+      "available_at": "2026-12-04T16:30:29Z",
+      "capture_format": "retrieved_html",
+      "content_hash": "ab33198ec575a82d7eea32eb33f42156d4900f23915e9d4810bb7f6dbaf846eb",
+      "is_fixture": false,
+      "local_path": "raw/aave-26595.html",
+      "observed_at": "2026-12-04T16:30:29Z",
+      "provider": "aave-governance",
+      "published_at": "2026-12-01T12:25:43Z",
+      "record_id": "aave-26595",
+      "resolution": "unknown",
+      "resolution_evidence_url": null,
+      "source_url": "https://governance.aave.com/t/al-development-update-november-2026/26595",
+      "source_verified": true,
+      "title": "AL Development Update | November 2026 - Development - Aave",
+      "token": null
+    },
+    {
+      "access_basis": "Public unauthenticated topic page retrieved with Firecrawl; robots.txt checked. Local research snapshot, no redistribution license asserted.",
+      "available_at": "2026-12-04T16:30:29Z",
+      "capture_format": "retrieved_html",
+      "content_hash": "2a5dc605d33f5f74fcb6f6b69b117bce53bcf38628178b7b317dc7fb92269694",
+      "is_fixture": false,
+      "local_path": "raw/uniswap-26287.html",
+      "observed_at": "2026-12-04T16:30:29Z",
+      "provider": "uniswap-governance",
+      "published_at": "2026-09-18T14:39:50Z",
+      "record_id": "uniswap-26287",
+      "resolution": "unknown",
+      "resolution_evidence_url": null,
+      "source_url": "https://gov.uniswap.org/t/executed-temp-check-protocol-fee-expansion-arc/26287/7",
+      "source_verified": true,
+      "title": "[Executed] [Temp Check] Protocol Fee Expansion: Arc - Protocol Fees - Uniswap Governance",
+      "token": null
+    }
+  ],
+  "schema_version": 1,
+  "unresolved_token_count": 4,
+  "verified_source_count": 4,
+  "window_end_exclusive": "2026-12-04T17:00:00+00:00",
+  "window_start": "2026-09-03T17:00:00+00:00"
+}
