@@ -102,6 +102,9 @@ def test_token_requires_chain_address_and_supporting_evidence(corpus):
         resolution="resolved",
         token={"chain_id": 1, "contract_address": "0x" + "AB" * 20},
         resolution_evidence_url="https://example.invalid/identity",
+        resolution_evidence_path="identity.txt",
+        resolution_evidence_hash="a" * 64,
+        resolution_available_at="2026-12-05T00:00:00Z",
     )
     assert (
         CorpusRecord.model_validate(record).token.contract_address == "0x" + "ab" * 20
@@ -149,4 +152,59 @@ def test_index_size_limit_is_enforced(corpus, monkeypatch):
     root, record = corpus
     monkeypatch.setattr("alphatrace.corpus.MAX_INDEX_BYTES", 4)
     with pytest.raises(ValueError, match="size limit"):
+        build(root, record)
+
+
+def resolve(record, payload):
+    record.update(
+        resolution="resolved",
+        token={"chain_id": 1, "contract_address": "0x" + "ab" * 20},
+        resolution_evidence_url="https://example.invalid/identity",
+        resolution_evidence_path="identity.txt",
+        resolution_evidence_hash=hashlib.sha256(payload).hexdigest(),
+        resolution_available_at="2026-12-05T07:00:00+07:00",
+    )
+
+
+def test_resolution_replay_checks_hash_and_conservative_availability(corpus):
+    root, record = corpus
+    payload = b"Synthetic identity reference: chain 1, contract 0x" + b"ab" * 20
+    resolve(record, payload)
+    (root / "identity.txt").write_bytes(payload)
+    result = build(root, record)
+    assert result["unresolved_token_count"] == 0
+    item = result["records"][0]
+    assert item["resolution_evidence_verified"] is True
+    assert item["effective_available_at"] == "2026-12-05T00:00:00+00:00"
+    (root / "identity.txt").write_bytes(b"changed evidence")
+    with pytest.raises(ValueError, match="hash mismatch"):
+        build(root, record)
+
+
+def test_missing_identity_capture_never_counts_as_verified_resolution(corpus):
+    root, record = corpus
+    resolve(record, b"missing synthetic evidence")
+    result = build(root, record)
+    assert result["unresolved_token_count"] == 1
+    assert result["records"][0]["resolution_evidence_verified"] is False
+    assert "resolution_evidence_missing" in result["missing_data"][0]["reasons"]
+
+
+@pytest.mark.parametrize(
+    "field",
+    ["resolution_evidence_path", "resolution_evidence_hash", "resolution_available_at"],
+)
+def test_url_only_or_partial_resolution_is_rejected(corpus, field):
+    _, record = corpus
+    resolve(record, b"synthetic identity")
+    record.pop(field)
+    with pytest.raises(ValueError, match="captured, timestamped"):
+        CorpusRecord.model_validate(record)
+
+
+def test_resolution_evidence_path_cannot_escape_corpus(corpus):
+    root, record = corpus
+    resolve(record, b"synthetic identity")
+    record["resolution_evidence_path"] = "../identity.txt"
+    with pytest.raises(ValueError, match="escapes root"):
         build(root, record)

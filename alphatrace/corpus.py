@@ -45,6 +45,13 @@ class CorpusRecord(BaseModel):
     resolution_evidence_url: str | None = Field(
         default=None, pattern=r"^https://", max_length=2048
     )
+    resolution_evidence_path: str | None = Field(
+        default=None, min_length=1, max_length=512
+    )
+    resolution_evidence_hash: str | None = Field(
+        default=None, pattern=r"^[0-9a-f]{64}$"
+    )
+    resolution_available_at: datetime | None = None
 
     @field_validator("source_url", "resolution_evidence_url")
     @classmethod
@@ -62,7 +69,9 @@ class CorpusRecord(BaseModel):
             raise ValueError("Expected an HTTPS source URL without credentials")
         return value
 
-    @field_validator("published_at", "observed_at", "available_at")
+    @field_validator(
+        "published_at", "observed_at", "available_at", "resolution_available_at"
+    )
     @classmethod
     def utc(cls, value):
         if value is None:
@@ -79,10 +88,19 @@ class CorpusRecord(BaseModel):
             raise ValueError("published_at must not exceed observed_at")
         if self.is_fixture != (self.capture_format == "synthetic"):
             raise ValueError("Synthetic captures must be labeled as fixtures")
+        resolution_fields = (
+            self.token,
+            self.resolution_evidence_url,
+            self.resolution_evidence_path,
+            self.resolution_evidence_hash,
+            self.resolution_available_at,
+        )
         if self.resolution == "resolved":
-            if self.token is None or self.resolution_evidence_url is None:
-                raise ValueError("Resolved tokens require chain/address and evidence")
-        elif self.token is not None or self.resolution_evidence_url is not None:
+            if any(value is None for value in resolution_fields):
+                raise ValueError(
+                    "Resolved tokens require captured, timestamped evidence"
+                )
+        elif any(value is not None for value in resolution_fields):
             raise ValueError("Unresolved tokens must remain unassigned")
         return self
 
@@ -93,6 +111,19 @@ def bounded_read(path: Path, limit: int) -> bytes:
     if len(data) > limit:
         raise ValueError("Input exceeds size limit")
     return data
+
+
+def verify_snapshot(root: Path, relative_path: str, expected_hash: str) -> bool:
+    relative = Path(relative_path)
+    path = (root / relative).resolve()
+    if relative.is_absolute() or not path.is_relative_to(root):
+        raise ValueError("Source path escapes root")
+    if not path.exists():
+        return False
+    digest = hashlib.sha256(bounded_read(path, MAX_SOURCE_BYTES)).hexdigest()
+    if digest != expected_hash:
+        raise ValueError("Source hash mismatch")
+    return True
 
 
 def build_manifest(
@@ -117,32 +148,36 @@ def build_manifest(
         if record.record_id in identities:
             raise ValueError(f"Duplicate record ID at line {line_number}")
         identities.add(record.record_id)
-        relative = Path(record.local_path)
-        path = (root / relative).resolve()
-        if relative.is_absolute() or not path.is_relative_to(root):
-            raise ValueError(f"Source path escapes root at line {line_number}")
         item = record.model_dump(mode="json")
         reasons = []
-        if not path.exists():
+        if not verify_snapshot(root, record.local_path, record.content_hash):
             reasons.append("source_missing")
-        else:
-            digest = hashlib.sha256(bounded_read(path, MAX_SOURCE_BYTES)).hexdigest()
-            if digest != record.content_hash:
-                raise ValueError(f"Source hash mismatch at line {line_number}")
         if record.published_at is None:
             reasons.append("published_at_unknown")
         if record.resolution != "resolved":
             reasons.append(f"token_{record.resolution}")
+        elif not verify_snapshot(
+            root, record.resolution_evidence_path, record.resolution_evidence_hash
+        ):
+            reasons.append("resolution_evidence_missing")
         if not record.is_fixture:
             reasons.append("historical_revision_unverified")
         item["source_verified"] = "source_missing" not in reasons
+        item["resolution_evidence_verified"] = (
+            record.resolution == "resolved"
+            and "resolution_evidence_missing" not in reasons
+        )
+        item["effective_available_at"] = max(
+            record.available_at,
+            record.resolution_available_at or record.available_at,
+        ).isoformat()
         records.append(item)
         if reasons:
             missing.append({"record_id": record.record_id, "reasons": reasons})
     if not records:
         raise ValueError("Corpus index is empty")
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "window_start": start.astimezone(UTC).isoformat(),
         "window_end_exclusive": end.astimezone(UTC).isoformat(),
         "index_sha256": hashlib.sha256(raw_index).hexdigest(),
@@ -151,7 +186,7 @@ def build_manifest(
         "record_count": len(records),
         "verified_source_count": sum(record["source_verified"] for record in records),
         "unresolved_token_count": sum(
-            record["resolution"] != "resolved" for record in records
+            not record["resolution_evidence_verified"] for record in records
         ),
         "fixture_count": sum(record["is_fixture"] for record in records),
         "coverage_validated": False,

@@ -1,5 +1,18 @@
 # Build log
 
+## Phase 2 evidence validation — 5 December 2026
+
+Continued on the existing Phase 2 branch/PR #2. Closed the URL-only token resolution gap: a resolved identity now requires a locally captured reference, SHA-256 and resolution availability timestamp. Manifest schema version 2 verifies identity snapshot integrity, reports missing captures, and emits conservative `effective_available_at` values. This does not verify the semantic correctness of a mapping. The four real pilot records remain unknown and historical revisions remain unverified; source coverage is unchanged. The original 4 September–4 December publication window is preserved rather than silently rolled forward. All four readiness gates remain false; no merge or Phase 3 work was performed.
+
+| Command or check | Observed result |
+| --- | --- |
+| `.venv/bin/ruff check .` | Passed |
+| `.venv/bin/ruff format --check .` | Passed, 13 files |
+| `.venv/bin/pytest -q -ra -m 'not integration'` | 42 passed, 15 deselected, one upstream Starlette/AnyIO deprecation warning |
+| Corpus CLI with the documented index/root/window; repeat to `/tmp/alphatrace-phase2-resolution-replay.json` and compare using `cmp` | Both successful; identical schema-v2 manifest, four source hashes verified |
+
+Additional offline tests exercise missing/tampered identity captures, required evidence metadata, path traversal and resolution timestamps later than source availability. Database integration and Compose smoke were not rerun locally; existing PR CI covers them. No new external-source retrieval was required for this change.
+
 ## Phase 2 initial increment — 4 December 2026
 
 With explicit human authorization, merged Phase 1 PR #1 at `da5cc47a5296ebf3818863b9eaaf421f9b8a2fca` and started `codex/phase-02-corpus`. The post-merge Phase 1 workflow [47375833669](https://github.com/ylasito/alphatrace/actions/runs/47375833669) completed successfully. Earlier Mac validation used OrbStack on Apple Silicon: Compose smoke passed after supplying an explicit unused Docker subnet and normalizing the local checkout permission of `alphatrace/__init__.py` to Git mode 644. Its disposable containers, network and database volume were removed.
