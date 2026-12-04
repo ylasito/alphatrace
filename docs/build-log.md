@@ -1,4 +1,37 @@
-# Phase 1 build log
+# Build log
+
+## Phase 2 evidence validation — 5 December 2026
+
+Continued on the existing Phase 2 branch/PR #2. Closed the URL-only token resolution gap: a resolved identity now requires a locally captured reference, SHA-256 and resolution availability timestamp. Manifest schema version 2 verifies identity snapshot integrity, reports missing captures, and emits conservative `effective_available_at` values. This does not verify the semantic correctness of a mapping. The four real pilot records remain unknown and historical revisions remain unverified; source coverage is unchanged. The original 4 September–4 December publication window is preserved rather than silently rolled forward. All four readiness gates remain false; no merge or Phase 3 work was performed.
+
+| Command or check | Observed result |
+| --- | --- |
+| `.venv/bin/ruff check .` | Passed |
+| `.venv/bin/ruff format --check .` | Passed, 13 files |
+| `.venv/bin/pytest -q -ra -m 'not integration'` | 42 passed, 15 deselected, one upstream Starlette/AnyIO deprecation warning |
+| Corpus CLI with the documented index/root/window; repeat to `/tmp/alphatrace-phase2-resolution-replay.json` and compare using `cmp` | Both successful; identical schema-v2 manifest, four source hashes verified |
+
+Additional offline tests exercise missing/tampered identity captures, required evidence metadata, path traversal and resolution timestamps later than source availability. Database integration and Compose smoke were not rerun locally; existing PR CI covers them. No new external-source retrieval was required for this change.
+
+## Phase 2 initial increment — 4 December 2026
+
+With explicit human authorization, merged Phase 1 PR #1 at `da5cc47a5296ebf3818863b9eaaf421f9b8a2fca` and started `codex/phase-02-corpus`. The post-merge Phase 1 workflow [47375833669](https://github.com/ylasito/alphatrace/actions/runs/47375833669) completed successfully. Earlier Mac validation used OrbStack on Apple Silicon: Compose smoke passed after supplying an explicit unused Docker subnet and normalizing the local checkout permission of `alphatrace/__init__.py` to Git mode 644. Its disposable containers, network and database volume were removed.
+
+Added an offline corpus validator and deterministic manifest/missing-data report. Captured a selected four-page public-source pilot from Aave and Uniswap governance for the requested 4 September–4 December 2026 publication window. Discovery and HTML retrieval used Firecrawl; forum robots.txt files were checked. A direct `curl --fail --silent --show-error --max-time 30 https://governance.aave.com/robots.txt` failed certificate hostname validation on the Mac; TLS verification was not disabled. Full retrieved HTML is retained locally under ignored `raw/` directories; index metadata and manifest are reviewable in Git. See `docs/phase-02.md` for URLs, publication timestamps, access limitations and replay commands.
+
+All token mappings remain unknown, historical revisions are unverified, and date/source coverage is partial. These are explicit missing-data conditions rather than silent defaults. The four readiness gates remain false. No Phase 3 work was started.
+
+Validation on Mac arm64 with Python 3.12:
+
+| Command or check | Observed result |
+| --- | --- |
+| `.venv/bin/ruff check .` | Passed |
+| `.venv/bin/ruff format --check .` | Passed; 13 files already formatted |
+| `.venv/bin/pytest -q -ra -m 'not integration'` | 36 passed, 15 deselected; one upstream Starlette/AnyIO deprecation warning |
+| `.venv/bin/python -m alphatrace.corpus ... --start 2026-09-04T00:00:00+07:00 --end 2026-12-05T00:00:00+07:00` (full arguments in `docs/phase-02.md`) | Four source hashes verified, zero fixtures, four unknown token mappings; every historical revision unverified |
+| Repeated manifest command to `/tmp/alphatrace-phase2-manifest-replay.json`, then `cmp` against the committed manifest | Identical output, exit 0 |
+
+Database integration, migrations and Compose smoke were not rerun locally for this increment, which adds no database/API runtime changes. PR CI runs the full suite and existing Compose checks. Dependency installation initially failed due to sandbox DNS restrictions; the approved retry succeeded.
 
 ## 4 December 2026
 

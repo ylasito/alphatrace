@@ -14,6 +14,9 @@ Mission: discover, explain and empirically validate crypto alpha from public mar
 | 8 | Optional Chaintrace and AI Trader adapters | versioned contracts and independent risk review |
 
 ## Gate state
+
+Phase 1 PR #1 was merged with explicit human authorization on 4 December 2026. Phase 2 is authorized and has begun with offline corpus tooling and a selected public-source pilot; see [docs/phase-02.md](docs/phase-02.md). Corpus coverage and historical revisions remain unvalidated. Later phases remain pending human review.
+
 OPERATIONAL_READY=false
 DATA_VALIDATED=false
 STRATEGY_VALIDATED=false
